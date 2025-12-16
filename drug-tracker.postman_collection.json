@@ -1,0 +1,871 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "Drug Tracker API",
+		"description": "Complete API collection for Drug Search and Tracker application.\n\nThis collection includes:\n- User authentication (Register & Login)\n- Public drug search (unauthenticated)\n- Private medication management (authenticated)\n\n## Setup Instructions:\n1. Import this collection into Postman\n2. Import the environment file (drug-tracker.postman_environment.json)\n3. Update the `base_url` variable to match your server\n4. Run the \"Register User\" or \"Login User\" request first to get authentication token\n5. The token will be automatically saved and used for authenticated requests\n\n## Features:\n- Automatic token management\n- Pre-request scripts for authentication\n- Response validation tests\n- Environment variables for easy configuration",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Register User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test: Status code is 201",
+									"pm.test(\"Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"// Test: Response has required fields",
+									"pm.test(\"Response contains user and token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('user');",
+									"    pm.expect(jsonData).to.have.property('token');",
+									"    pm.expect(jsonData.user).to.have.property('id');",
+									"    pm.expect(jsonData.user).to.have.property('name');",
+									"    pm.expect(jsonData.user).to.have.property('email');",
+									"});",
+									"",
+									"// Save token to environment",
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"auth_token\", jsonData.token);",
+									"    console.log(\"Token saved:\", jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"john.doe@example.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"register"
+							]
+						},
+						"description": "Register a new user account.\n\n**Request Body:**\n- `name` (string, required): User's full name\n- `email` (string, required): Valid email address\n- `password` (string, required): Minimum 8 characters\n- `password_confirmation` (string, required): Must match password\n\n**Response:**\n- `user`: User object with id, name, email\n- `token`: Authentication token for API access"
+					},
+					"response": []
+				},
+				{
+					"name": "Login User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test: Status code is 200",
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test: Response has required fields",
+									"pm.test(\"Response contains user and token\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('user');",
+									"    pm.expect(jsonData).to.have.property('token');",
+									"});",
+									"",
+									"// Save token to environment",
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"auth_token\", jsonData.token);",
+									"    console.log(\"Token saved:\", jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"john.doe@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"login"
+							]
+						},
+						"description": "Authenticate an existing user.\n\n**Request Body:**\n- `email` (string, required): User's email address\n- `password` (string, required): User's password\n\n**Response:**\n- `user`: User object\n- `token`: Authentication token (save this for authenticated requests)"
+					},
+					"response": []
+				},
+				{
+					"name": "Logout User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test: Status code is 200",
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test: Success message",
+									"pm.test(\"Response contains success message\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"    pm.expect(jsonData.message).to.include('logged out');",
+									"});",
+									"",
+									"// Clear token from environment",
+									"pm.environment.unset(\"auth_token\");",
+									"console.log(\"Token cleared from environment\");"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/logout",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"logout"
+							]
+						},
+						"description": "Logout the authenticated user and revoke the current token.\n\n**Authentication:** Required (Bearer Token)\n\n**Response:**\n- Success message confirming logout"
+					},
+					"response": []
+				}
+			],
+			"description": "User authentication endpoints for registration, login, and logout."
+		},
+		{
+			"name": "Public Drug Search",
+			"item": [
+				{
+					"name": "Search Drugs",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test: Status code is 200",
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test: Response is an array",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"// Test: Each drug has required fields",
+									"pm.test(\"Each drug contains required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        jsonData.forEach(function(drug) {",
+									"            pm.expect(drug).to.have.property('rxcui');",
+									"            pm.expect(drug).to.have.property('name');",
+									"            pm.expect(drug).to.have.property('base_names');",
+									"            pm.expect(drug).to.have.property('dose_forms');",
+									"            pm.expect(drug.base_names).to.be.an('array');",
+									"            pm.expect(drug.dose_forms).to.be.an('array');",
+									"        });",
+									"    }",
+									"});",
+									"",
+									"// Test: Maximum 5 results",
+									"pm.test(\"Returns maximum 5 results\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.length).to.be.at.most(5);",
+									"});",
+									"",
+									"// Save first rxcui for later use",
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        pm.environment.set(\"sample_rxcui\", jsonData[0].rxcui);",
+									"        console.log(\"Sample RXCUI saved:\", jsonData[0].rxcui);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/drugs/search?drug_name=aspirin",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"drugs",
+								"search"
+							],
+							"query": [
+								{
+									"key": "drug_name",
+									"value": "aspirin",
+									"description": "Name of the drug to search for"
+								}
+							]
+						},
+						"description": "Search for drugs using the RxNorm API. This endpoint is public and does not require authentication.\n\n**Query Parameters:**\n- `drug_name` (string, required): Name of the drug to search\n\n**Response:**\nArray of up to 5 drugs, each containing:\n- `rxcui`: Drug identifier\n- `name`: Drug name\n- `base_names`: Array of ingredient base names\n- `dose_forms`: Array of dosage forms\n\n**Rate Limit:** 10 requests per minute"
+					},
+					"response": []
+				},
+				{
+					"name": "Search Drugs - Ibuprofen",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response contains drugs\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/drugs/search?drug_name=ibuprofen",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"drugs",
+								"search"
+							],
+							"query": [
+								{
+									"key": "drug_name",
+									"value": "ibuprofen"
+								}
+							]
+						},
+						"description": "Example search for Ibuprofen medications."
+					},
+					"response": []
+				},
+				{
+					"name": "Search Drugs - Lisinopril",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/drugs/search?drug_name=lisinopril",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"drugs",
+								"search"
+							],
+							"query": [
+								{
+									"key": "drug_name",
+									"value": "lisinopril"
+								}
+							]
+						},
+						"description": "Example search for Lisinopril medications."
+					},
+					"response": []
+				}
+			],
+			"description": "Public drug search endpoint. No authentication required. Rate limited to 10 requests per minute."
+		},
+		{
+			"name": "User Medications",
+			"item": [
+				{
+					"name": "Get User Medications",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test: Status code is 200",
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test: Response is an array",
+									"pm.test(\"Response is an array\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.be.an('array');",
+									"});",
+									"",
+									"// Test: Each medication has required fields",
+									"pm.test(\"Each medication contains required fields\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.length > 0) {",
+									"        jsonData.forEach(function(medication) {",
+									"            pm.expect(medication).to.have.property('id');",
+									"            pm.expect(medication).to.have.property('rxcui');",
+									"            pm.expect(medication).to.have.property('drug_name');",
+									"            pm.expect(medication).to.have.property('base_names');",
+									"            pm.expect(medication).to.have.property('dose_forms');",
+									"            pm.expect(medication.base_names).to.be.an('array');",
+									"            pm.expect(medication.dose_forms).to.be.an('array');",
+									"        });",
+									"        // Save first medication ID for delete test",
+									"        pm.environment.set(\"medication_id\", jsonData[0].id);",
+									"    }",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/medications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"medications"
+							]
+						},
+						"description": "Retrieve all medications for the authenticated user.\n\n**Authentication:** Required (Bearer Token)\n\n**Response:**\nArray of medications, each containing:\n- `id`: Medication record ID\n- `rxcui`: Drug identifier\n- `drug_name`: Name of the drug\n- `base_names`: Array of ingredient base names\n- `dose_forms`: Array of dosage forms\n- `created_at`: When the medication was added\n- `updated_at`: Last update timestamp"
+					},
+					"response": []
+				},
+				{
+					"name": "Add Medication",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test: Status code is 201",
+									"pm.test(\"Status code is 201 Created\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"// Test: Response has required fields",
+									"pm.test(\"Response contains medication details\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('id');",
+									"    pm.expect(jsonData).to.have.property('rxcui');",
+									"    pm.expect(jsonData).to.have.property('drug_name');",
+									"    pm.expect(jsonData).to.have.property('base_names');",
+									"    pm.expect(jsonData).to.have.property('dose_forms');",
+									"});",
+									"",
+									"// Test: Success message",
+									"pm.test(\"Response contains success message\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"    pm.expect(jsonData.message).to.include('added successfully');",
+									"});",
+									"",
+									"// Save medication ID for later use",
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"medication_id\", jsonData.id);",
+									"    console.log(\"Medication ID saved:\", jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"rxcui\": \"308136\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/medications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"medications"
+							]
+						},
+						"description": "Add a new medication to the user's list.\n\n**Authentication:** Required (Bearer Token)\n\n**Request Body:**\n- `rxcui` (string, required): Valid RxNorm Concept Unique Identifier\n\n**Response:**\n- Medication details with enriched information from RxNorm API\n- Success message\n\n**Validation:**\n- RXCUI must be valid (verified via RxNorm API)\n- Cannot add duplicate medications\n\n**Example RXCUIs:**\n- 308136 (Aspirin 81 MG Oral Tablet)\n- 197806 (Ibuprofen 200 MG Oral Tablet)\n- 314076 (Lisinopril 10 MG Oral Tablet)"
+					},
+					"response": []
+				},
+				{
+					"name": "Add Medication - Use Saved RXCUI",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 201 or 409\", function () {",
+									"    pm.expect([201, 409]).to.include(pm.response.code);",
+									"});",
+									"",
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"medication_id\", jsonData.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Check if we have a sample RXCUI from search",
+									"if (!pm.environment.get(\"sample_rxcui\")) {",
+									"    console.warn(\"No sample_rxcui found. Run 'Search Drugs' first.\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"rxcui\": \"{{sample_rxcui}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/medications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"medications"
+							]
+						},
+						"description": "Add medication using the RXCUI saved from a previous drug search.\n\nThis demonstrates variable usage - the `sample_rxcui` is automatically saved when you run the \"Search Drugs\" request."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Medication",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Test: Status code is 200",
+									"pm.test(\"Status code is 200 OK\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"// Test: Success message",
+									"pm.test(\"Response contains success message\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"    pm.expect(jsonData.message).to.include('deleted successfully');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Check if we have a medication ID",
+									"if (!pm.environment.get(\"medication_id\")) {",
+									"    console.warn(\"No medication_id found. Add a medication first or run 'Get User Medications'.\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/medications/{{medication_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"medications",
+								"{{medication_id}}"
+							]
+						},
+						"description": "Delete a medication from the user's list.\n\n**Authentication:** Required (Bearer Token)\n\n**URL Parameters:**\n- `id` (integer, required): Medication record ID\n\n**Response:**\n- Success message confirming deletion\n\n**Validation:**\n- Medication must exist and belong to the authenticated user"
+					},
+					"response": []
+				}
+			],
+			"description": "Protected endpoints for managing user medications. Requires authentication. Rate limited to 60 requests per minute."
+		},
+		{
+			"name": "Error Examples",
+			"item": [
+				{
+					"name": "Invalid RXCUI",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"",
+									"pm.test(\"Response contains error message\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('message');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{auth_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"rxcui\": \"invalid123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/medications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"medications"
+							]
+						},
+						"description": "Example of validation error when trying to add an invalid RXCUI."
+					},
+					"response": []
+				},
+				{
+					"name": "Unauthenticated Request",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401 Unauthorized\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/medications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"medications"
+							]
+						},
+						"description": "Example of error when trying to access protected endpoint without authentication."
+					},
+					"response": []
+				},
+				{
+					"name": "Missing Required Field",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"",
+									"pm.test(\"Response contains validation errors\", function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData).to.have.property('errors');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"register"
+							]
+						},
+						"description": "Example of validation error when required fields are missing."
+					},
+					"response": []
+				}
+			],
+			"description": "Examples of various error responses for testing and documentation purposes."
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global pre-request script",
+					"// Check if auth_token exists and log it",
+					"const token = pm.environment.get('auth_token');",
+					"if (token) {",
+					"    console.log('Auth token is set');",
+					"} else {",
+					"    console.log('No auth token - run Login or Register first');",
+					"}"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Global test script",
+					"// Log response time",
+					"console.log('Response time:', pm.response.responseTime + 'ms');",
+					"",
+					"// Check for JSON response",
+					"pm.test(\"Response is JSON\", function () {",
+					"    pm.response.to.be.json;",
+					"});"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000",
+			"type": "string"
+		}
+	]
+}
